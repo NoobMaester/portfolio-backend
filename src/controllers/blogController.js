@@ -26,6 +26,7 @@ const getBlogs = async (req, res, next) => {
   }
 };
 
+//single blog
 const getBlog = async (req, res, next) => {
   try {
     const blog = await getBlogById(req.params.id);
@@ -48,6 +49,8 @@ const getBlog = async (req, res, next) => {
   }
 };
 
+
+//create blog
 const addBlog = async (req, res, next) => {
   try {
     const blog = await createBlog(req.body);
@@ -62,6 +65,8 @@ const addBlog = async (req, res, next) => {
   }
 };
 
+
+//edit blog
 const editBlog = async (req, res, next) => {
   try {
     const blog = await updateBlog(req.params.id, req.body);
@@ -84,6 +89,8 @@ const editBlog = async (req, res, next) => {
   }
 };
 
+
+//delete blog
 const removeBlog = async (req, res, next) => {
   try {
     const blog = await deleteBlog(req.params.id);
