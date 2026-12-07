@@ -1,5 +1,6 @@
 
 import { Router } from "express";
+import requireAuth from "../middleware/requireAuth.js"
 
 import {
   getBlogs,
@@ -15,8 +16,8 @@ const blogRouter = Router();
 
 blogRouter.get("/", getBlogs);
 blogRouter.get("/:id", getBlog);
-blogRouter.post("/", validateBlog, addBlog);
-blogRouter.put("/:id", validateBlog, editBlog);
-blogRouter.delete("/:id", removeBlog);
+blogRouter.post("/", requireAuth,validateBlog, addBlog);
+blogRouter.put("/:id", requireAuth, validateBlog, editBlog);
+blogRouter.delete("/:id", requireAuth, removeBlog);
 
 export default blogRouter;
