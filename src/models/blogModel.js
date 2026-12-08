@@ -35,12 +35,13 @@ const searchBlogs = async (searchTerm) => {
 };
 
 //create blog post
-const createBlog = async ({ title, description, image_url }) => {
+const createBlog = async ({ title, description, image_url, authorId }) => {
   return await prisma.blog.create({
     data: {
       title,
       description,
       image_url,
+      authorId,
     }
   })
 };

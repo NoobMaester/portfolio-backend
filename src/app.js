@@ -1,5 +1,6 @@
 import express from "express";
 import blogRouter from "./routers/blogRouter.js";
+import authRouter from "./routers/authRouter.js"
 
 import healthRouter from "./routers/healthRouter.js";
 import notFound from "./middleware/notFound.js";
@@ -11,7 +12,8 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/api/blogs", blogRouter)
+app.use("/api/blogs", blogRouter);
+app.use("/api/auth", authRouter);
 
 app.get("/", (req, res) => {
 res.status(200).json({ message: "Portfolio API is running" });

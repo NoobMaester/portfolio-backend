@@ -53,7 +53,10 @@ const getBlog = async (req, res, next) => {
 //create blog
 const addBlog = async (req, res, next) => {
   try {
-    const blog = await createBlog(req.body);
+    const blog = await createBlog({
+      ...req.body,
+      authorId: req.user.id,
+    });
 
     res.status(201).json({
       success: true,
