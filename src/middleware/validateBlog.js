@@ -26,7 +26,7 @@ const validateBlog = (req, res, next) => {
     });
   }
 
-  if (
+  /*if (
     image_url !== undefined &&
     typeof image_url !== "string"
   ) {
@@ -35,7 +35,7 @@ const validateBlog = (req, res, next) => {
       message: "Image URL must be a string",
       data: null
     });
-  }
+  }*/
 
   next();
 };

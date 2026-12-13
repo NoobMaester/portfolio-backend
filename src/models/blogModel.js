@@ -19,6 +19,7 @@ const getBlogById = async (id) => {
   })
 };
 
+
 //search blogs by title
 const searchBlogs = async (searchTerm) => {
   return await prisma.blog.findMany({
@@ -35,12 +36,13 @@ const searchBlogs = async (searchTerm) => {
 };
 
 //create blog post
-const createBlog = async ({ title, description, image_url, authorId }) => {
+const createBlog = async ({ title, description, image_url, image_public_id, authorId }) => {
   return await prisma.blog.create({
     data: {
       title,
       description,
       image_url,
+      image_public_id,
       authorId,
     }
   })
@@ -57,6 +59,7 @@ const updateBlog = async (id, { title, description, image_url }) => {
         title,
         description,
         image_url,
+        image_public_id,
       }
     });
   } catch (error){
