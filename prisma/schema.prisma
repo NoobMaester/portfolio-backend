@@ -12,6 +12,7 @@ model Blog {
   title       String    @db.VarChar(150)
   description String
   image_url   String?
+  image_public_id String?
   authorId    Int
   author      User      @relation(fields: [authorId], references: [id])
   created_at  DateTime? @default(now()) @db.Timestamp(6)

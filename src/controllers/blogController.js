@@ -8,6 +8,8 @@ import {
   deleteBlog
 } from "../models/blogModel.js";
 
+import {uploadImage, deleteImage} from "../helpers/cloudinaryHelper.js";
+
 const getBlogs = async (req, res, next) => {
   try {
     const { search } = req.query;
@@ -53,8 +55,21 @@ const getBlog = async (req, res, next) => {
 //create blog
 const addBlog = async (req, res, next) => {
   try {
+
+    let image_url = null;
+    let image_public_id = null;
+
+    if(req.file){
+      const uploadedImage = await uploadImage(req.file.buffer);
+
+      image_url = uploadedImage.secure_url;
+      image_public_id = uploadedImage.public_id;
+    }
+
     const blog = await createBlog({
       ...req.body,
+      image_url,
+      image_public_id,
       authorId: req.user.id,
     });
 
@@ -72,7 +87,35 @@ const addBlog = async (req, res, next) => {
 //edit blog
 const editBlog = async (req, res, next) => {
   try {
-    const blog = await updateBlog(req.params.id, req.body);
+
+    let image_url = existingBlog.image_url;
+    let image_public_id = existingBlog.image_public_id;
+    
+    let oldImagePublicId = null;
+
+    if (req.file) {
+      const uploadedImage = await uploadImage(req.file.buffer);
+
+      image_url = uploadedImage.secure_url;
+      image_public_id = uploadedImage.public_id;
+
+      oldImagePublicId = existingBlog.image_public_id;
+    }
+
+    // Update the database first
+    const blog = await updateBlog(id, {
+     ...req.body,
+      image_url,
+      image_public_id,
+    })
+
+    // Delete the old image only after successful update
+    if (oldImagePublicId) {
+       await deleteImage(oldImagePublicId);
+    }
+
+
+    //const blog = await updateBlog(req.params.id, req.body);
 
     if (!blog) {
       return res.status(404).json({
@@ -96,7 +139,21 @@ const editBlog = async (req, res, next) => {
 //delete blog
 const removeBlog = async (req, res, next) => {
   try {
-    const blog = await deleteBlog(req.params.id);
+
+    const existingBlog = await getBlogById(id);
+    if (!existingBlog) {
+      return res.status(404).json({
+        message: "Blog not found",
+      });
+    }
+
+    await deleteBlog(id);
+
+    if (existingBlog.image_public_id) {
+      await deleteImage(existingBlog.image_public_id);
+    }
+
+    //const blog = await deleteBlog(req.params.id);
 
     if (!blog) {
       return res.status(404).json({
