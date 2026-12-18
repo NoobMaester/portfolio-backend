@@ -65,4 +65,19 @@ const loginUser = (req, res, next) => {
   })(req, res, next);
 };
 
-export { registerUser, loginUser };
+//get current user
+const getCurrentUser = async (req, res) => {
+  const { id, name, email } = req.user;
+
+  res.status(200).json({
+    success: true,
+    message: "User retrieved successfully",
+    data: {
+      id,
+      name,
+      email,
+    },
+  });
+};
+
+export { registerUser, loginUser, getCurrentUser };

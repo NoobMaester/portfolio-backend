@@ -87,37 +87,11 @@ const addBlog = async (req, res, next) => {
 //edit blog
 const editBlog = async (req, res, next) => {
   try {
+    const id = Number(req.params.id);
 
-    let image_url = existingBlog.image_url;
-    let image_public_id = existingBlog.image_public_id;
-    
-    let oldImagePublicId = null;
+    const existingBlog = await getBlogById(id);
 
-    if (req.file) {
-      const uploadedImage = await uploadImage(req.file.buffer);
-
-      image_url = uploadedImage.secure_url;
-      image_public_id = uploadedImage.public_id;
-
-      oldImagePublicId = existingBlog.image_public_id;
-    }
-
-    // Update the database first
-    const blog = await updateBlog(id, {
-     ...req.body,
-      image_url,
-      image_public_id,
-    })
-
-    // Delete the old image only after successful update
-    if (oldImagePublicId) {
-       await deleteImage(oldImagePublicId);
-    }
-
-
-    //const blog = await updateBlog(req.params.id, req.body);
-
-    if (!blog) {
+    if (!existingBlog) {
       return res.status(404).json({
         success: false,
         message: "Blog not found",
@@ -125,11 +99,43 @@ const editBlog = async (req, res, next) => {
       });
     }
 
+    // Verify ownership
+    if (Number(existingBlog.authorId) !== Number(req.user.id)) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to edit this blog",
+        data: null
+      });
+    }
+
+    let image_url = existingBlog.image_url;
+    let image_public_id = existingBlog.image_public_id;
+    let oldImagePublicId = null;
+
+    if (req.file) {
+      const uploadedImage = await uploadImage(req.file.buffer);
+
+      image_url = uploadedImage.secure_url;
+      image_public_id = uploadedImage.public_id;
+      oldImagePublicId = existingBlog.image_public_id;
+    }
+
+    const blog = await updateBlog(id, {
+      ...req.body,
+      image_url,
+      image_public_id
+    });
+
+    if (oldImagePublicId) {
+      await deleteImage(oldImagePublicId);
+    }
+
     res.status(200).json({
       success: true,
       message: "Blog updated successfully",
       data: blog
     });
+
   } catch (error) {
     next(error);
   }
@@ -140,12 +146,21 @@ const editBlog = async (req, res, next) => {
 const removeBlog = async (req, res, next) => {
   try {
 
+    const id = Number(req.params.id);
+
     const existingBlog = await getBlogById(id);
     if (!existingBlog) {
       return res.status(404).json({
         message: "Blog not found",
       });
     }
+    if (Number(existingBlog.authorId) !== Number(req.user.id)) {
+  return res.status(403).json({
+    success: false,
+    message: "You are not authorized to delete this blog",
+    data: null
+  });
+}
 
     await deleteBlog(id);
 
@@ -153,20 +168,10 @@ const removeBlog = async (req, res, next) => {
       await deleteImage(existingBlog.image_public_id);
     }
 
-    //const blog = await deleteBlog(req.params.id);
-
-    if (!blog) {
-      return res.status(404).json({
-        success: false,
-        message: "Blog not found",
-        data: null
-      });
-    }
-
     res.status(200).json({
       success: true,
       message: "Blog deleted successfully",
-      data: blog
+      data: existingBlog
     });
   } catch (error) {
     next(error);
